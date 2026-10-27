@@ -36,6 +36,7 @@ class AdminLTE extends Preset
             'vue-template-compiler'         => '^2.6.10',
             '@fortawesome/fontawesome-svg-core' => '^7.3.0',
             '@fortawesome/free-solid-svg-icons' => '^7.3.0',
+            '@fortawesome/free-regular-svg-icons' => '^7.3.0',
             'admin-lte'                     => '^4.1.0',
             'datatables.net'                => '^2.0',
             'datatables.net-bs5'            => '^2.0',
