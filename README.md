@@ -1,168 +1,233 @@
-# Laravel UI
+# CSGT UI
 
-<a href="https://packagist.org/packages/laravel/ui"><img src="https://img.shields.io/packagist/dt/laravel/ui" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/ui"><img src="https://img.shields.io/packagist/v/laravel/ui" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/ui"><img src="https://img.shields.io/packagist/l/laravel/ui" alt="License"></a>
+Frontend and auth scaffolding for CSGT Laravel projects, forked from `laravel/ui`. It generates the login, registration and password-reset views, the base layout, and the Vite setup around [`@csgt/sidebar`](../sidebar/README.md).
 
-## Introduction
+Requires `csgt/utils` (it provides `Menu::menu()` and the catalog/profile Vue views).
 
-While Laravel does not dictate which JavaScript or CSS pre-processors you use, it does provide a basic starting point using [Bootstrap](https://getbootstrap.com/), [React](https://reactjs.org/), and / or [Vue](https://vuejs.org/) that will be helpful for many applications. By default, Laravel uses [NPM](https://www.npmjs.org/) to install both of these frontend packages.
-
-> This legacy package is a very simple authentication scaffolding built on the Bootstrap CSS framework. While it continues to work with the latest version of Laravel, you should consider using [Laravel Breeze](https://github.com/laravel/breeze) for new projects. Or, for something more robust, consider [Laravel Jetstream](https://github.com/laravel/jetstream).
-
-## Official Documentation
-
-### Supported Versions
-
-Only the latest major version of Laravel UI receives bug fixes. The table below lists compatible Laravel versions:
-
-| Version | Laravel Version |
-|---- |----|
-| [1.x](https://github.com/laravel/ui/tree/1.x) | 5.8, 6.x |
-| [2.x](https://github.com/laravel/ui/tree/2.x) | 7.x |
-| [3.x](https://github.com/laravel/ui/tree/3.x) | 8.x, 9.x |
-| [4.x](https://github.com/laravel/ui/tree/4.x) | 9.x, 10.x, 11.x, 12.x |
-
-### Installation
-
-The Bootstrap and Vue scaffolding provided by Laravel is located in the `laravel/ui` Composer package, which may be installed using Composer:
+## Installation
 
 ```bash
-composer require laravel/ui
+composer require csgt/ui
 ```
 
-Once the `laravel/ui` package has been installed, you may install the frontend scaffolding using the `ui` Artisan command:
+## Presets
 
-```bash
-// Generate basic scaffolding...
-php artisan ui bootstrap
-php artisan ui vue
-php artisan ui react
+| Command | Result |
+|---|---|
+| `php artisan ui sidebar --auth` | **Recommended.** Bootstrap 5.3 sidebar layout, auth views, controllers, routes, Vite config and entry points. |
+| `php artisan ui sidebar` | Only the frontend assets (`app.css`, `app.js`, `bootstrap.js`, `vite.config.js`). |
+| `php artisan ui adminlte` | Legacy AdminLTE 4 preset. Use it only for projects that are not migrating yet. |
 
-// Generate login / registration scaffolding...
-php artisan ui bootstrap --auth
-php artisan ui vue --auth
-php artisan ui react --auth
-```
-
-### CSGT sidebar preset
-
-Run `php artisan ui sidebar --auth` in a CSGT project to generate the Bootstrap sidebar layout, auth views, frontend entry points, and Vite configuration. The preset adds the npm dependency `@csgt/sidebar` to `package.json`. Run `npm install` and `npm run build` to compile the generated resources.
-
-Run `php artisan ui sidebar` to generate just the frontend assets. For an existing AdminLTE layout, see the optional compatibility imports in the [sidebar package documentation](https://www.npmjs.com/package/@csgt/sidebar).
-
-#### CSS
-
-Laravel officially supports [Vite](https://laravel.com/docs/vite), a modern frontend build tool that provides an extremely fast development environment and bundles your code for production. Vite supports a variety of CSS preprocessor languages, including SASS and Less, which are extensions of plain CSS that add variables, mixins, and other powerful features that make working with CSS much more enjoyable. In this document, we will briefly discuss CSS compilation in general; however, you should consult the full [Vite documentation](https://laravel.com/docs/vite#working-with-stylesheets) for more information on compiling SASS or Less.
-
-#### JavaScript
-
-Laravel does not require you to use a specific JavaScript framework or library to build your applications. In fact, you don't have to use JavaScript at all. However, Laravel does include some basic scaffolding to make it easier to get started writing modern JavaScript using the [Vue](https://vuejs.org) library. Vue provides an expressive API for building robust JavaScript applications using components. As with CSS, we may use Vite to easily compile JavaScript components into a single, browser-ready JavaScript file.
-
-### Writing CSS
-
-After installing the `laravel/ui` Composer package and [generating the frontend scaffolding](#introduction), Laravel's `package.json` file will include the `bootstrap` package to help you get started prototyping your application's frontend using Bootstrap. However, feel free to add or remove packages from the `package.json` file as needed for your own application. You are not required to use the Bootstrap framework to build your Laravel application - it is provided as a good starting point for those who choose to use it.
-
-Before compiling your CSS, install your project's frontend dependencies using the [Node package manager (NPM)](https://www.npmjs.org):
+After running a preset:
 
 ```bash
 npm install
+npm run build   # or: npm run dev
 ```
 
-Once the dependencies have been installed using `npm install`, you can compile your SASS files to plain CSS using [Vite](https://laravel.com/docs/vite#working-with-stylesheets). The `npm run dev` command will process the instructions in your `vite.config.js` file. Typically, your compiled CSS will be placed in the `public/build/assets` directory:
+### What the `sidebar` preset generates
+
+| File | Purpose |
+|---|---|
+| `resources/css/app.css` | Imports `@csgt/sidebar/bootstrap.css`, `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
+| `resources/js/app.js` | Creates the Vue 3 app, registers the `csgt/utils` views and `sidebar-search`, and runs `enhanceSidebarMenu`. |
+| `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), `@csgt/sidebar/plugins` and DataTables (Bootstrap 5). |
+| `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
+| `resources/views/layouts/app.blade.php` | Sidebar layout (with `--auth`). |
+
+The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
+
+## Migrating from AdminLTE 4.10 to `@csgt/sidebar`
+
+This applies to projects on `admin-lte` 4.x (Laravel Mix or Vite) with a layout built on `app-wrapper`, `app-sidebar` and `data-lte-toggle`. Commit your work first.
+
+There are two paths. The quick path removes the `admin-lte` dependency and keeps your Blade layout. The full path moves to the Bootstrap offcanvas sidebar layout. You can do the quick path first and the full path later.
+
+### Quick path: keep your layout, drop AdminLTE
+
+The compatibility module supports the `app-wrapper` shell, the `data-lte-toggle="sidebar"` toggle, the nested `data-lte-toggle="treeview"` menu and the role-editor `card-tools` / `btn-tool` controls. The sidebar can be hidden on desktop and opens as a drawer on mobile.
+
+1. Install the package and remove AdminLTE:
+
+   ```bash
+   npm install @csgt/sidebar
+   npm uninstall admin-lte
+   ```
+
+2. In `resources/js/app.js`, replace the AdminLTE import and import the compatibility stylesheet:
+
+   ```diff
+   - import "admin-lte/dist/js/adminlte.min.js";
+   + import { AdminLteCompatibility } from "@csgt/sidebar/compat";
+   + import "@csgt/sidebar/compat.css";
+   ```
+
+   Then mount it. If Vue renders the layout, do this after the Vue app has mounted:
+
+   ```js
+   AdminLteCompatibility.mount();
+   ```
+
+3. In your Sass entry (`resources/sass/app.scss`), delete the AdminLTE import:
+
+   ```diff
+   - @import "~admin-lte/src/scss/adminlte";
+   ```
+
+   `compat.css` already includes the sidebar styles. If your layout has no Bootstrap stylesheet, also import `@csgt/sidebar/bootstrap.css`. If your entry already imports Bootstrap JavaScript, the compatibility module shares it.
+
+4. Leave your Blade layout as it is. The `Menu::menu()` markup does not change.
+
+5. Build and check the sidebar toggle, nested menus, the active link opening its ancestors, and the mobile drawer.
+
+If only your role editor still uses `card-tools` / `btn-tool`, import `@csgt/sidebar/compat.css` instead of `sidebar.css`. It styles those controls without initializing the legacy layout.
+
+### Full path: move to the sidebar layout
+
+Use this to get the Bootstrap 5.3 offcanvas sidebar, menu search and a plain Bootstrap layout.
+
+#### 1. Dependencies
 
 ```bash
-npm run dev
+npm install @csgt/sidebar
+npm uninstall admin-lte
 ```
 
-The `vite.config.js` file included with Laravel's frontend scaffolding will compile the `resources/sass/app.scss` SASS file. This `app.scss` file imports a file of SASS variables and loads Bootstrap, which provides a good starting point for most applications. Feel free to customize the `app.scss` file however you wish or even use an entirely different pre-processor by [configuring Vite](https://laravel.com/docs/vite#working-with-stylesheets).
+Also make sure you have Bootstrap 5.3 and the Bootstrap 5 builds of DataTables (`datatables.net-bs5`, `datatables.net-responsive-bs5`). Replace any `-bs4` packages. `@csgt/sidebar` works with Vue 2.6+ and Vue 3 (Vue is only used by the optional menu search), so you do not need to upgrade Vue to migrate. The generated preset itself targets Vue 3.
 
-### Writing JavaScript
+The easiest way to get a consistent set of versions is to run `php artisan ui sidebar` on a clean branch and copy the `package.json` changes.
 
-All of the JavaScript dependencies required by your application can be found in the `package.json` file in the project's root directory. This file is similar to a `composer.json` file except it specifies JavaScript dependencies instead of PHP dependencies. You can install these dependencies using the [Node package manager (NPM)](https://www.npmjs.org):
+#### 2. Build tooling
 
-```bash
-npm install
+The preset targets Vite. If you are still on Laravel Mix, replace `webpack.mix.js` with the generated `vite.config.js`, change `mix()` to `@vite()` in your layouts, and use `resources/css/app.css` as the stylesheet entry. If you stay on Mix, the imports below still apply; only the entry file names differ.
+
+#### 3. Stylesheet
+
+Replace the Bootstrap and AdminLTE imports with:
+
+```css
+@import "@csgt/sidebar/bootstrap.css";
+@import "@csgt/sidebar/sidebar.css";
+@import "datatables.net-bs5/css/dataTables.bootstrap5.css";
+@import "datatables.net-responsive-bs5/css/responsive.bootstrap5.css";
+@import "toastr/build/toastr.min.css";
 ```
 
-> By default, the Laravel `package.json` file includes a few packages such as `lodash` and `axios` to help you get started building your JavaScript application. Feel free to add or remove from the `package.json` file as needed for your own application.
+If you customize Bootstrap with Sass variables, keep your Sass build and import `bootstrap/scss/bootstrap` there instead of `@csgt/sidebar/bootstrap.css`. Still import `@csgt/sidebar/sidebar.css`. Delete any `admin-lte` import and any CSS that targets `.app-sidebar`, `.sidebar-wrapper` or `.sidebar-brand`.
 
-Once the packages are installed, you can use the `npm run dev` command to [compile your assets](https://laravel.com/docs/vite). Vite is a module bundler for modern JavaScript applications. When you run the `npm run dev` command, Vite will execute the instructions in your `vite.config.js` file:
+#### 4. JavaScript
 
-```bash
-npm run dev
+In `resources/js/bootstrap.js`, remove the AdminLTE import and load the Bootstrap Collapse and Offcanvas plugins:
+
+```diff
+- import "admin-lte/dist/js/adminlte.min.js";
++ import "@csgt/sidebar/plugins";
 ```
 
-By default, the Laravel `vite.config.js` file compiles your SASS and the `resources/js/app.js` file. Within the `app.js` file you may register your Vue components or, if you prefer a different framework, configure your own JavaScript application. Your compiled JavaScript will typically be placed in the `public/build/assets` directory.
+Omit that import if you already load the full Bootstrap JavaScript.
 
-> The `app.js` file will load the `resources/js/bootstrap.js` file which bootstraps and configures Vue, Axios, jQuery, and all other JavaScript dependencies. If you have additional JavaScript dependencies to configure, you may do so in this file.
+In `resources/js/app.js`, register the search component and enhance the menu after Vue has mounted. With Vue 2:
 
-#### Writing Vue Components
+```js
+import Vue from "vue";
+import { enhanceSidebarMenu } from "@csgt/sidebar";
+import SidebarSearch from "@csgt/sidebar/vue";
 
-When using the `laravel/ui` package to scaffold your frontend, an `ExampleComponent.vue` Vue component will be placed in the `resources/js/components` directory. The `ExampleComponent.vue` file is an example of a [single file Vue component](https://vuejs.org/guide/scaling-up/sfc.html) which defines its JavaScript and HTML template in the same file. Single file components provide a very convenient approach to building JavaScript driven applications. The example component is registered in your `app.js` file:
+Vue.component("sidebar-search", SidebarSearch);
 
-```javascript
-import ExampleComponent from './components/ExampleComponent.vue';
-Vue.component('example-component', ExampleComponent);
+new Vue({ el: "#app" });
+document.querySelectorAll("[data-csgt-sidebar-menu]").forEach(enhanceSidebarMenu);
 ```
 
-To use the component in your application, you may drop it into one of your HTML templates. For example, after running the `php artisan ui vue --auth` Artisan command to scaffold your application's authentication and registration screens, you could drop the component into the `home.blade.php` Blade template:
+With Vue 3:
+
+```js
+import { enhanceSidebarMenu } from "@csgt/sidebar";
+import SidebarSearch from "@csgt/sidebar/vue";
+
+app.component("sidebar-search", SidebarSearch);
+
+const root = document.getElementById("app");
+app.mount(root);
+root.querySelectorAll("[data-csgt-sidebar-menu]").forEach(enhanceSidebarMenu);
+```
+
+#### 5. Blade layout
+
+Replace the AdminLTE shell with the offcanvas sidebar. Use [`app.stub`](src/Auth/sidebar-stubs/layouts/app.stub) as the reference, or run `php artisan ui:auth sidebar` on a clean branch.
+
+| AdminLTE 4 | `@csgt/sidebar` |
+|---|---|
+| `body.layout-fixed.sidebar-expand-lg` | `body.bg-body-tertiary` |
+| `div.app-wrapper` | `div.d-lg-flex.min-vh-100#app` |
+| `aside.app-sidebar` | `aside.csgt-sidebar.offcanvas-lg.offcanvas-start.sticky-lg-top.d-lg-flex.flex-lg-column.flex-shrink-0` |
+| `div.sidebar-brand`, `div.sidebar-wrapper` | `div.offcanvas-header`, `div.offcanvas-body` |
+| `ul.sidebar-menu[data-lte-toggle="treeview"]` | `ul.nav.nav-pills.flex-column[data-csgt-sidebar-menu]` |
+| `a[data-lte-toggle="sidebar"]` | `button[data-bs-toggle="offcanvas"][data-bs-target="#app-sidebar"]` |
+| `nav.app-header.navbar` | `header.navbar.sticky-top.bg-body.border-bottom` |
+| `main.app-main`, `.app-content-header`, `.app-content` | `main` with plain `container-fluid` blocks |
+| `.card-tools`, `.btn-tool` | Bootstrap buttons, or import `compat.css` |
+
+Keep `{!! \Csgt\Utils\Menu::menu() !!}` as the menu content. The adapter reads `a.nav-link` entries with nested `ul.nav-treeview` lists, and opens the ancestors of the `.active` link.
+
+Remove `data-lte-*` attributes and replace AdminLTE-only classes (`app-*`, `sidebar-*`, `brand-link`) with Bootstrap utilities. Set `data-bs-theme="dark"` on the `<aside>` for a dark sidebar. Override the width with `--csgt-sidebar-width` (default `16rem`).
+
+#### 6. Icons
+
+The sidebar uses the icons your app provides. The preset loads Font Awesome as SVG:
+
+```js
+import { library, dom } from "@fortawesome/fontawesome-svg-core";
+import { fas } from "@fortawesome/free-solid-svg-icons";
+import { far } from "@fortawesome/free-regular-svg-icons";
+
+library.add(fas, far);
+dom.watch();
+```
+
+Menu icons stay as `fas fa-…` classes. This replaces the `@fortawesome/fontawesome-free` font imports.
+
+#### 7. Menu search (optional)
 
 ```blade
-@extends('layouts.app')
-
-@section('content')
-    <example-component></example-component>
-@endsection
+<sidebar-search class="d-block" menu-id="app-sidebar-menu"
+    label="Buscar en el menú" empty-message="No hay elementos que coincidan." />
 ```
 
-> Remember, you should run the `npm run dev` command each time you change a Vue component. Or, you may run the `npm run watch` command to monitor and automatically recompile your components each time they are modified.
+Place it above the `<nav>` and give the `<ul>` the matching `id`.
 
-If you are interested in learning more about writing Vue components, you should read the [Vue documentation](https://vuejs.org/guide/), which provides a thorough, easy-to-read overview of the entire Vue framework.
-
-#### Using React
-
-If you prefer to use React to build your JavaScript application, Laravel makes it a cinch to swap the Vue scaffolding with React scaffolding:
+#### 8. Verify
 
 ```bash
-composer require laravel/ui
+npm run build
+grep -rnE "data-lte-|admin-lte|app-sidebar|sidebar-wrapper" resources package.json
+```
 
-// Generate basic scaffolding...
-php artisan ui react
+The `grep` should return nothing. Then check on desktop and on a narrow window: the drawer opens and closes, branches open one at a time, the current page opens its ancestors, search works, and DataTables, modals and toasts still render.
 
-// Generate login / registration scaffolding...
-php artisan ui react --auth
-````
+### Troubleshooting
 
-### Adding Presets
+- **Sidebar does not open on mobile:** the Collapse and Offcanvas plugins are not loaded. Import `@csgt/sidebar/plugins` or the full Bootstrap JavaScript.
+- **Menu renders but branches do not expand:** `enhanceSidebarMenu` ran before the menu existed. Run it after `app.mount()`.
+- **Styles look unthemed:** `bootstrap.css` / `sidebar.css` are not imported, or a leftover AdminLTE stylesheet overrides them.
+- **`~` imports fail in Vite:** drop the `~` prefix, or keep the alias from the generated `vite.config.js`.
 
-Presets are "macroable", which allows you to add additional methods to the `UiCommand` class at runtime. For example, the following code adds a `nextjs` method to the `UiCommand` class. Typically, you should declare preset macros in a [service provider](https://laravel.com/docs/providers):
+## Adding presets
+
+Presets are macroable. Register one from a service provider:
 
 ```php
 use Laravel\Ui\UiCommand;
 
-UiCommand::macro('nextjs', function (UiCommand $command) {
+UiCommand::macro('custom', function (UiCommand $command) {
     // Scaffold your frontend...
 });
 ```
-Then, you may call the new preset via the `ui` command:
 
 ```bash
-php artisan ui nextjs
+php artisan ui custom
 ```
-
-## Contributing
-
-Thank you for considering contributing to UI! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-Please review [our security policy](https://github.com/laravel/ui/security/policy) on how to report security vulnerabilities.
 
 ## License
 
-Laravel UI is open-sourced software licensed under the [MIT license](LICENSE.md).
+MIT. See [LICENSE.md](LICENSE.md).
