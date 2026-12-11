@@ -5,7 +5,7 @@ import axios from "axios";
 import { library, dom } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
-import "@csgt/sidebar/plugins";
+import "bootstrap";
 import "datatables.net-bs5";
 import "datatables.net-responsive-bs5";
 

@@ -31,11 +31,13 @@ npm run build   # or: npm run dev
 |---|---|
 | `resources/css/app.css` | Imports `@csgt/sidebar/bootstrap.css`, `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
 | `resources/js/app.js` | Creates the Vue 3 app, registers the `csgt/utils` views and `sidebar-search`, and runs `enhanceSidebarMenu`. |
-| `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), `@csgt/sidebar/plugins` and DataTables (Bootstrap 5). |
+| `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
 | `resources/views/layouts/app.blade.php` | Sidebar layout (with `--auth`). |
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
+
+The preset requires `@csgt/sidebar` 4.1.1 or later. Since that release the package ships its files from `src/`, and you import them only through the package's subpath exports: `@csgt/sidebar` (the `enhanceSidebarMenu` adapter), `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
 
 ## Migrating from AdminLTE 4.10 to `@csgt/sidebar`
 
@@ -54,31 +56,74 @@ The compatibility module supports the `app-wrapper` shell, the `data-lte-toggle=
    npm uninstall admin-lte
    ```
 
-2. In `resources/js/app.js`, replace the AdminLTE import and import the compatibility stylesheet:
+2. In `resources/js/app.js`, replace the AdminLTE import with the compatibility module:
 
    ```diff
    - import "admin-lte/dist/js/adminlte.min.js";
    + import { AdminLteCompatibility } from "@csgt/sidebar/compat";
-   + import "@csgt/sidebar/compat.css";
    ```
 
-   Then mount it. If Vue renders the layout, do this after the Vue app has mounted:
+   Then mount it. If Vue renders the layout (for example `app.mount("#app")` wraps your `.app-wrapper`), call it **after** the Vue app has mounted. Vue re-renders the container and would discard the enhanced menu and the toggle's click handler if the compatibility module ran first:
 
    ```js
+   app.mount("#app");
+
    AdminLteCompatibility.mount();
    ```
 
-3. In your Sass entry (`resources/sass/app.scss`), delete the AdminLTE import:
+   If Vue does not render the layout, call it once at the end of the entry file.
+
+3. In your Sass entry (`resources/sass/app.scss`), replace the AdminLTE import with the compatibility stylesheet:
 
    ```diff
    - @import "~admin-lte/src/scss/adminlte";
+   + @import "@csgt/sidebar/compat.css";
    ```
+
+   Import the stylesheet here and not from `app.js`. With `npm run dev`, Vite injects CSS through JavaScript, and a stylesheet imported from `app.js` only arrives after the whole module graph has loaded. Until then the page renders without the desktop layout, which looks like the mobile version, and then jumps. The Sass entry loads first, so the layout is styled from the start. Production builds are not affected.
 
    `compat.css` already includes the sidebar styles. If your layout has no Bootstrap stylesheet, also import `@csgt/sidebar/bootstrap.css`. If your entry already imports Bootstrap JavaScript, the compatibility module shares it.
 
-4. Leave your Blade layout as it is. The `Menu::menu()` markup does not change.
+4. Remove the AdminLTE script from every Blade layout and from `vite.config.js`. The package is uninstalled, so the file no longer exists:
 
-5. Build and check the sidebar toggle, nested menus, the active link opening its ancestors, and the mobile drawer.
+   ```diff
+   - @vite(['resources/sass/app.scss', 'resources/js/app.js', 'node_modules/admin-lte/dist/js/adminlte.min.js?commonjs-entry'])
+   + @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+   ```
+
+   ```diff
+   // vite.config.js, laravel({ input: [...] })
+   - "node_modules/admin-lte/dist/js/adminlte.min.js",
+   ```
+
+   Find every leftover with `grep -rn "adminlte" resources vite.config.js`.
+
+5. Keep the rest of your Blade layout, with one rule: `Menu::menu()` must render directly inside the `<ul data-lte-toggle="treeview">`. The adapter only enhances the `<ul>`'s direct children, so remove any wrapper element around it (for example `<div class="menu-class">`). Wrappers also break CSS that targets `p`: the adapter turns menu labels from `<p>` into `<span>`, so update such selectors to `.nav-link > span`.
+
+6. Delete any inline script that opens the active branch by hand, for example one that finds `.nav-link.active` and adds `active` or `menu-open` to its `has-treeview` ancestors:
+
+   ```diff
+   - var a = document.querySelector(".nav-link.active");
+   - while (a) {
+   -     if (a.className == "nav-item has-treeview") {
+   -         a.getElementsByTagName("a")[0].classList.add("active");
+   -         a.classList.add("menu-open");
+   -     }
+   -     a = a.parentNode;
+   - }
+   ```
+
+   The adapter now opens every branch that contains `a.active` or `a[aria-current="page"]`, and it removes the `has-treeview` and `menu-open` classes, so this script no longer matches anything. Keep marking the current link with `.active` in your menu markup.
+
+7. If your Sass hides dropdown carets (for example `.dropdown-toggle::after { display: none !important; }`), the branch arrows disappear too, because the adapter draws them with that pseudo-element. Scope the rule so the sidebar is excluded, or re-enable it there:
+
+   ```scss
+   .csgt-sidebar .dropdown-toggle::after {
+       display: inline-block !important;
+   }
+   ```
+
+8. Build and check the sidebar toggle, nested menus, the active link opening its ancestors, and the mobile drawer.
 
 If only your role editor still uses `card-tools` / `btn-tool`, import `@csgt/sidebar/compat.css` instead of `sidebar.css`. It styles those controls without initializing the legacy layout.
 
@@ -117,14 +162,14 @@ If you customize Bootstrap with Sass variables, keep your Sass build and import 
 
 #### 4. JavaScript
 
-In `resources/js/bootstrap.js`, remove the AdminLTE import and load the Bootstrap Collapse and Offcanvas plugins:
+In `resources/js/bootstrap.js`, remove the AdminLTE import and load the full Bootstrap JavaScript (Collapse and Offcanvas included):
 
 ```diff
 - import "admin-lte/dist/js/adminlte.min.js";
-+ import "@csgt/sidebar/plugins";
++ import "bootstrap";
 ```
 
-Omit that import if you already load the full Bootstrap JavaScript.
+Do not also import `@csgt/sidebar/plugins`: it loads a second copy of Collapse and Offcanvas next to the full bundle, and every click on a menu header toggles twice, so open branches never close. Importing anything from `"bootstrap"` (for example `import { Modal } from "bootstrap"`) already loads the full bundle.
 
 In `resources/js/app.js`, register the search component and enhance the menu after Vue has mounted. With Vue 2:
 
@@ -207,7 +252,8 @@ The `grep` should return nothing. Then check on desktop and on a narrow window: 
 
 ### Troubleshooting
 
-- **Sidebar does not open on mobile:** the Collapse and Offcanvas plugins are not loaded. Import `@csgt/sidebar/plugins` or the full Bootstrap JavaScript.
+- **Sidebar does not open on mobile:** Bootstrap JavaScript is not loaded. Add `import "bootstrap";`.
+- **Open menu branches do not close:** Bootstrap is loaded twice (`@csgt/sidebar/plugins` plus the full bundle). Remove the `plugins` import.
 - **Menu renders but branches do not expand:** `enhanceSidebarMenu` ran before the menu existed. Run it after `app.mount()`.
 - **Styles look unthemed:** `bootstrap.css` / `sidebar.css` are not imported, or a leftover AdminLTE stylesheet overrides them.
 - **`~` imports fail in Vite:** drop the `~` prefix, or keep the alias from the generated `vite.config.js`.
