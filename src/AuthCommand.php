@@ -14,7 +14,7 @@ class AuthCommand extends Command
      * @var string
      */
     protected $signature = 'ui:auth
-                    { type=bootstrap : The preset type (bootstrap) }
+                    { type=bootstrap : The preset type (bootstrap, sidebar) }
                     {--views : Only scaffold the authentication views}
                     {--force : Overwrite existing views by default}';
 
@@ -75,7 +75,7 @@ class AuthCommand extends Command
             return call_user_func(static::$macros[$this->argument('type')], $this);
         }
 
-        if (!in_array($this->argument('type'), ['bootstrap'])) {
+        if (!in_array($this->argument('type'), ['bootstrap', 'sidebar'])) {
             throw new InvalidArgumentException('Invalid preset.');
         }
 
@@ -129,10 +129,9 @@ class AuthCommand extends Command
                 }
             }
 
-            copy(
-                __DIR__ . '/Auth/' . $this->argument('type') . '-stubs/' . $key,
-                $view
-            );
+            $preset = $key === 'layouts/app.stub' ? $this->argument('type') : 'bootstrap';
+
+            copy(__DIR__ . '/Auth/' . $preset . '-stubs/' . $key, $view);
         }
     }
 

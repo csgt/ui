@@ -45,6 +45,12 @@ php artisan ui vue --auth
 php artisan ui react --auth
 ```
 
+### CSGT sidebar preset
+
+Run `php artisan ui sidebar --auth` in a CSGT project to generate the Bootstrap sidebar layout, auth views, frontend entry points, and Vite configuration. The preset adds the npm dependency `@csgt/sidebar` to `package.json`. Run `npm install` and `npm run build` to compile the generated resources.
+
+Run `php artisan ui sidebar` to generate just the frontend assets. For an existing AdminLTE layout, see the optional compatibility imports in the [sidebar package documentation](https://www.npmjs.com/package/@csgt/sidebar).
+
 #### CSS
 
 Laravel officially supports [Vite](https://laravel.com/docs/vite), a modern frontend build tool that provides an extremely fast development environment and bundles your code for production. Vite supports a variety of CSS preprocessor languages, including SASS and Less, which are extensions of plain CSS that add variables, mixins, and other powerful features that make working with CSS much more enjoyable. In this document, we will briefly discuss CSS compilation in general; however, you should consult the full [Vite documentation](https://laravel.com/docs/vite#working-with-stylesheets) for more information on compiling SASS or Less.

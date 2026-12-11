@@ -14,7 +14,7 @@ class UiCommand extends Command
      * @var string
      */
     protected $signature = 'ui
-                    { type : The preset type (bootstrap, vue, react) }
+                    { type : The preset type (bootstrap, vue, react, sidebar, adminlte) }
                     { --auth : Install authentication UI scaffolding }
                     { --option=* : Pass an option to the preset command }';
 
@@ -38,12 +38,12 @@ class UiCommand extends Command
             return call_user_func(static::$macros[$this->argument('type')], $this);
         }
 
-        if (!in_array($this->argument('type'), ['bootstrap', 'vue', 'react', 'adminlte'])) {
+        if (!in_array($this->argument('type'), ['bootstrap', 'vue', 'react', 'sidebar', 'adminlte'])) {
             throw new InvalidArgumentException('Invalid preset.');
         }
 
         if ($this->option('auth')) {
-            $this->call('ui:auth');
+            $this->call('ui:auth', ['type' => $this->argument('type') === 'sidebar' ? 'sidebar' : 'bootstrap']);
         }
 
         $this->{$this->argument('type')}();
@@ -87,6 +87,14 @@ class UiCommand extends Command
         Presets\React::install();
 
         $this->components->info('React scaffolding installed successfully.');
+        $this->components->warn('Please run [npm install && npm run dev] to compile your fresh scaffolding.');
+    }
+
+    protected function sidebar()
+    {
+        Presets\Sidebar::install();
+
+        $this->components->info('Sidebar scaffolding installed successfully.');
         $this->components->warn('Please run [npm install && npm run dev] to compile your fresh scaffolding.');
     }
 
