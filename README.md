@@ -37,7 +37,7 @@ npm run build   # or: npm run dev
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
 
-The preset requires `@csgt/sidebar` 4.1.3 or later (with `csgt/menu` ^9.0.1). The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
+The preset requires `@csgt/sidebar` 4.1.5 or later (with `csgt/menu` ^9.0.1). The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
 
 ## Migrating from AdminLTE 4.10 to `@csgt/sidebar`
 
