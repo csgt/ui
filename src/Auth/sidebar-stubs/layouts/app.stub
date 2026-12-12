@@ -38,7 +38,8 @@
                 </template>
             </csgt-layout>
         @else
-            <csgt-layout guest>
+            <csgt-layout guest app-name="{{ config('app.name') }}"
+                logo="{{ file_exists(public_path('images/logo.svg')) ? asset('images/logo.svg') : '' }}">
                 @yield('content')
             </csgt-layout>
         @endauth

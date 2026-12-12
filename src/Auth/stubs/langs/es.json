@@ -1,12 +1,26 @@
 {
+    "A fresh verification link has been sent to your email address." : "Se envió un nuevo enlace de verificación a tu correo electrónico.",
+    "Already have an account?" : "¿Ya tienes una cuenta?",
+    "Back to login" : "Volver a iniciar sesión",
+    "Before proceeding, please check your email for a verification link." : "Antes de continuar, revisa tu correo para encontrar el enlace de verificación.",
     "Confirm Password" : "Confirmar contraseña",
+    "Create your account." : "Crea tu cuenta.",
+    "Don't have an account?" : "¿No tienes una cuenta?",
     "E-Mail Address" : "Email",
+    "Email Address" : "Correo electrónico",
+    "Enter your credentials to continue." : "Ingresa tus credenciales para continuar.",
+    "Enter your email and we will send you a link to reset your password." : "Ingresa tu correo y te enviaremos un enlace para reiniciar tu contraseña.",
     "Forgot Your Password?" : "¿Olvidaste tu contraseña?",
+    "Hide" : "Ocultar",
     "Login" : "Iniciar sesión",
     "Name" : "Nombre",
     "Password" : "Contraseña",
+    "Please confirm your password before continuing." : "Por favor confirma tu contraseña antes de continuar.",
     "Register" : "Registro",
     "Remember Me" : "Recuérdame",
+    "Resend verification email" : "Reenviar correo de verificación",
     "Reset Password" : "Reiniciar contraseña",
-    "Send Password Reset Link" : "Enviar link de reinicio"
+    "Send Password Reset Link" : "Enviar link de reinicio",
+    "Show" : "Mostrar",
+    "Verify Your Email Address" : "Verifica tu correo electrónico"
 }

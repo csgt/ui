@@ -34,6 +34,7 @@ npm run build   # or: npm run dev
 | `resources/js/app.js` | Creates the Vue 3 app, installs `@csgt/sidebar` (`<csgt-layout>` and friends) and registers the `csgt/utils` views. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
+| `resources/views/auth/*.blade.php`, `auth/partials/labels.blade.php` | With `sidebar`: thin wrappers around the Vue auth screens (`<csgt-login>`, `<csgt-register>`, ...) from `@csgt/sidebar`; the labels partial passes translated text through `__()`. |
 | `resources/views/layouts/app.blade.php` | Thin wrapper around `<csgt-layout>`, fed by `Menu::nodes()` (with `--auth`). |
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.

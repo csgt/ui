@@ -1,0 +1,10 @@
+@extends('layouts.app')
+
+@section('content')
+<csgt-login action="{{ route('login') }}" csrf="{{ csrf_token() }}"
+    :errors="{{ json_encode((object) $errors->getMessages()) }}" :old="{{ json_encode((object) old()) }}"
+    status="{{ session('status') }}"
+    @if (Route::has('password.request')) forgot-url="{{ route('password.request') }}" @endif
+    @if (Route::has('register')) register-url="{{ route('register') }}" @endif
+    :labels="{{ view('auth.partials.labels')->render() }}"></csgt-login>
+@endsection

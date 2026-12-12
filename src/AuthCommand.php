@@ -107,6 +107,10 @@ class AuthCommand extends Command
             mkdir($directory, 0755, true);
         }
 
+        if ($this->argument('type') === 'sidebar' && !is_dir($directory = $this->getViewPath('auth/partials'))) {
+            mkdir($directory, 0755, true);
+        }
+
         if (!is_dir($directory = app_path('Http/Controllers/Catalogs'))) {
             mkdir($directory, 0755, true);
         }
@@ -117,20 +121,34 @@ class AuthCommand extends Command
     }
 
     /**
+     * The views to export. The sidebar preset's Vue auth screens share one labels partial.
+     *
+     * @return array
+     */
+    protected function viewsForPreset()
+    {
+        if ($this->argument('type') !== 'sidebar') {
+            return $this->views;
+        }
+
+        return $this->views + ['auth/partials/labels.stub' => 'auth/partials/labels.blade.php'];
+    }
+
+    /**
      * Export the authentication views.
      *
      * @return void
      */
     protected function exportViews()
     {
-        foreach ($this->views as $key => $value) {
+        foreach ($this->viewsForPreset() as $key => $value) {
             if (file_exists($view = $this->getViewPath($value)) && !$this->option('force')) {
                 if (!$this->components->confirm("The [$value] view already exists. Do you want to replace it?")) {
                     continue;
                 }
             }
 
-            $preset = $key === 'layouts/app.stub' ? $this->argument('type') : 'bootstrap';
+            $preset = ($key === 'layouts/app.stub' || strpos($key, 'auth/') === 0) ? $this->argument('type') : 'bootstrap';
 
             copy(__DIR__ . '/Auth/' . $preset . '-stubs/' . $key, $view);
         }

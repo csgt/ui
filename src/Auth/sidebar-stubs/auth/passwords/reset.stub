@@ -1,0 +1,9 @@
+@extends('layouts.app')
+
+@section('content')
+<csgt-reset-password action="{{ route('password.update') }}" csrf="{{ csrf_token() }}"
+    :errors="{{ json_encode((object) $errors->getMessages()) }}" :old="{{ json_encode((object) old()) }}"
+    status="{{ session('status') }}"
+    token="{{ $token }}" email="{{ $email ?? old('email') }}"
+    :labels="{{ view('auth.partials.labels')->render() }}"></csgt-reset-password>
+@endsection
