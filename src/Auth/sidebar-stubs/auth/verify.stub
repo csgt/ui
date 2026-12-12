@@ -1,8 +1,0 @@
-@extends('layouts.app')
-
-@section('content')
-<csgt-verify-email action="{{ route('verification.resend') }}" csrf="{{ csrf_token() }}"
-    :errors="{{ json_encode((object) $errors->getMessages()) }}" :old="{{ json_encode((object) old()) }}"
-    status="{{ session('resent') ? __('A fresh verification link has been sent to your email address.') : '' }}"
-    :labels="{{ view('auth.partials.labels')->render() }}"></csgt-verify-email>
-@endsection

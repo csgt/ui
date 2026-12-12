@@ -107,10 +107,6 @@ class AuthCommand extends Command
             mkdir($directory, 0755, true);
         }
 
-        if ($this->argument('type') === 'sidebar' && !is_dir($directory = $this->getViewPath('auth/partials'))) {
-            mkdir($directory, 0755, true);
-        }
-
         if (!is_dir($directory = app_path('Http/Controllers/Catalogs'))) {
             mkdir($directory, 0755, true);
         }
@@ -121,7 +117,8 @@ class AuthCommand extends Command
     }
 
     /**
-     * The views to export. The sidebar preset's Vue auth screens share one labels partial.
+     * The views to export. The sidebar preset renders its Vue auth screens through the
+     * shared `component` view from the auth controllers, so it has no auth/* views.
      *
      * @return array
      */
@@ -131,7 +128,7 @@ class AuthCommand extends Command
             return $this->views;
         }
 
-        return $this->views + ['auth/partials/labels.stub' => 'auth/partials/labels.blade.php'];
+        return array_filter($this->views, fn ($key) => strpos($key, 'auth/') !== 0, ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -197,6 +194,21 @@ class AuthCommand extends Command
     }
 
     /**
+     * Replace the auth controllers with the ones that render the Vue screens through the
+     * `component` view (they add `RendersAuthComponent` and override the `show*` methods).
+     *
+     * @return void
+     */
+    protected function exportSidebarAuthControllers()
+    {
+        $source = __DIR__ . '/Auth/sidebar-stubs/controllers/Auth';
+
+        foreach (glob($source . '/*.stub') as $stub) {
+            copy($stub, app_path('Http/Controllers/Auth/' . basename($stub, '.stub') . '.php'));
+        }
+    }
+
+    /**
      * Export the authentication backend.
      *
      * @return void
@@ -204,6 +216,10 @@ class AuthCommand extends Command
     protected function exportBackend()
     {
         $this->callSilent('ui:controllers');
+
+        if ($this->argument('type') === 'sidebar') {
+            $this->exportSidebarAuthControllers();
+        }
 
         $stubs = [
             'Controller',
