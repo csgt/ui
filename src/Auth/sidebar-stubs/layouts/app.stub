@@ -15,6 +15,14 @@
 </head>
 
 <body class="bg-body-tertiary">
+    @php
+        // The JSON translations (lang/<locale>.json) of the current locale, for the Vue components' $t().
+        $loader = app('translator')->getLoader();
+        $translations = array_merge(
+            $loader->load(config('app.fallback_locale'), '*', '*'),
+            $loader->load(app()->getLocale(), '*', '*'),
+        );
+    @endphp
     <div id="app">
         @auth
             <csgt-layout app-name="{{ config('app.name') }}"
@@ -23,22 +31,19 @@
                 :menu="{{ json_encode(\Csgt\Utils\Menu::nodes(), JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 profile-url="{{ route('profile.index') }}" logout-url="{{ route('logout') }}"
                 csrf="{{ csrf_token() }}" :profile-active="{{ request()->routeIs('profile.*') ? 'true' : 'false' }}"
-                menu-label="{{ __('Menú') }}" main-menu-label="{{ __('Menú principal') }}"
-                close-menu-label="{{ __('Cerrar menú') }}" search-label="{{ __('Buscar en el menú') }}"
-                close-search-label="{{ __('Cerrar búsqueda') }}"
-                empty-message="{{ __('No hay elementos que coincidan.') }}"
-                profile-label="{{ __('Perfil') }}" logout-label="{{ __('Cerrar sesión') }}">
+                :translations="{{ json_encode((object) $translations, JSON_INVALID_UTF8_SUBSTITUTE) }}">
                 <template #title>@yield('title')</template>
                 <template #breadcrumb>@yield('breadcrumb')</template>
                 @yield('content')
                 <template #footer>
                     <strong>Copyright &copy; {{ date('Y') == 2027 ? '2027' : '2027-' . date('Y') }} <a
                             href="{{ env('APP_COMPANY_URL') }}">{{ env('APP_COMPANY') }}</a>.</strong>
-                    {{ __('Todos los derechos reservados.') }}
+                    {{ __('All rights reserved.') }}
                 </template>
             </csgt-layout>
         @else
             <csgt-layout guest app-name="{{ config('app.name') }}"
+                :translations="{{ json_encode((object) $translations, JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 logo="{{ file_exists(public_path('images/logo.svg')) ? asset('images/logo.svg') : '' }}">
                 @yield('content')
             </csgt-layout>

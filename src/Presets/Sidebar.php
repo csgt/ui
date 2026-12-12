@@ -28,7 +28,7 @@ class Sidebar extends Preset
     protected static function updatePackageArray(array $packages)
     {
         return [
-            '@csgt/sidebar' => '^5.0.0',
+            '@csgt/sidebar' => '^5.1.0',
             '@fortawesome/fontawesome-svg-core' => '^7.3.0',
             '@fortawesome/free-regular-svg-icons' => '^7.3.0',
             '@fortawesome/free-solid-svg-icons' => '^7.3.0',

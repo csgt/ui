@@ -34,20 +34,20 @@ npm run build   # or: npm run dev
 | `resources/js/app.js` | Creates the Vue 3 app, installs `@csgt/sidebar` (`<csgt-layout>` and friends) and registers the `csgt/utils` views. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
-| `app/Http/Controllers/Auth/*`, `RendersAuthComponent` | With `sidebar`: the auth controllers render the Vue auth screens (`<csgt-login>`, `<csgt-register>`, ...) from `@csgt/sidebar` through the shared `component` view, so there are no `auth/*` Blade views. `RendersAuthComponent` adds `csrf`, `errors`, `old`, `status` and the translated `labels` (override `authLabels()` to change them). |
+| `app/Http/Controllers/Auth/*`, `RendersAuthComponent` | With `sidebar`: the auth controllers render the Vue auth screens (`<csgt-login>`, `<csgt-register>`, ...) from `@csgt/sidebar` through the shared `component` view, so there are no `auth/*` Blade views. `RendersAuthComponent` adds `csrf`, `errors`, `old` and `status`. Texts are translated in the browser from `lang/<locale>.json` (the layout passes it as `translations`), so all translations live in the Laravel lang files. |
 | `resources/views/layouts/app.blade.php` | Thin wrapper around `<csgt-layout>`, fed by `Menu::nodes()` (with `--auth`). |
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
 
-The preset requires `@csgt/sidebar` ^5.0.0 (Vue 3 only) and a `csgt/utils` release that provides `Menu::nodes()`. The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css`, `/vue` and `/layout`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
+The preset requires `@csgt/sidebar` ^5.1.0 (Vue 3 only) and a `csgt/utils` release that provides `Menu::nodes()`. The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css`, `/vue` and `/layout`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
 
 ## Upgrading to the Vue layout (`@csgt/sidebar` ^5)
 
 `@csgt/sidebar` 5 replaces the copy-pasted `layouts/app.blade.php` shell with one `<csgt-layout>` Vue component, and the login, register and password screens with Vue components. The menu is rendered by Vue from JSON, so `{!! \Csgt\Utils\Menu::menu() !!}`, `data-csgt-sidebar-menu` and the inline sidebar script are no longer used. Vue 2 is not supported.
 
-Requirements: `@csgt/sidebar` ^5.0.0, `csgt/utils` ^10.1 (provides `Menu::nodes()`), `csgt/menu` ^9.0.2 and `csgt/crud` ^8.0.29 (translations are published to `lang/vendor` instead of `resources/lang/vendor`), and `csgt/cancerbero` ^8.1 for the `MustVerifyEmail` user stub.
+Requirements: `@csgt/sidebar` ^5.1.0, `csgt/utils` ^10.1 (provides `Menu::nodes()`), `csgt/menu` ^9.0.2 and `csgt/crud` ^8.0.29 (translations are published to `lang/vendor` instead of `resources/lang/vendor`), and `csgt/cancerbero` ^8.1 for the `MustVerifyEmail` user stub.
 
-1. Update the packages: `composer update csgt/*` and set `@csgt/sidebar` to `^5.0.0` in `package.json`, then `npm install`. Delete `node_modules/.vite` once so the dev server re-optimizes.
+1. Update the packages: `composer update csgt/*` and set `@csgt/sidebar` to `^5.1.0` in `package.json`, then `npm install`. Delete `node_modules/.vite` once so the dev server re-optimizes.
 2. Commit your work, then run `php artisan ui:auth sidebar --force`. This overwrites `layouts/app.blade.php`, `component.blade.php`, the `Auth/*` controllers, `lang/es.json` and `lang/en.json`, so re-apply your own edits afterwards (for example the `#footer` template and the logo). Then delete `resources/views/auth/` (including `partials/labels.blade.php`): the auth screens are now rendered by the controllers through `component`.
 3. Run the sidebar preset again (`php artisan ui sidebar`) or copy its files by hand: `resources/sass/app.scss` and `_variables.scss` replace `resources/css/app.css` (Bootstrap variables are customized in `_variables.scss`), `resources/js/app.js` now uses `app.use(CsgtSidebar)`, and `vite.config.js` points at `resources/sass/app.scss`. Install `sass` and point `@vite` at the `.scss` file.
 4. Routes: use `Auth::routes(['verify' => true])` to enable email verification, and make `App\Models\User` implement `MustVerifyEmail`.
