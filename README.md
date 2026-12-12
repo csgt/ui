@@ -30,14 +30,14 @@ npm run build   # or: npm run dev
 | File | Purpose |
 |---|---|
 | `resources/css/app.css` | Imports `@csgt/sidebar/bootstrap.css`, `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
-| `resources/js/app.js` | Creates the Vue 3 app, registers the `csgt/utils` views and `sidebar-search`, and runs `enhanceSidebarMenu`. |
+| `resources/js/app.js` | Creates the Vue 3 app, registers the `csgt/utils` views and `sidebar-search`. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
 | `resources/views/layouts/app.blade.php` | Sidebar layout (with `--auth`). |
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
 
-The preset requires `@csgt/sidebar` 4.1.1 or later. Since that release the package ships its files from `src/`, and you import them only through the package's subpath exports: `@csgt/sidebar` (the `enhanceSidebarMenu` adapter), `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
+The preset requires `@csgt/sidebar` 4.1.3 or later (with `csgt/menu` ^9.0.1). The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
 
 ## Migrating from AdminLTE 4.10 to `@csgt/sidebar`
 
@@ -98,7 +98,7 @@ The compatibility module supports the `app-wrapper` shell, the `data-lte-toggle=
 
    Find every leftover with `grep -rn "adminlte" resources vite.config.js`.
 
-5. Keep the rest of your Blade layout, with one rule: `Menu::menu()` must render directly inside the `<ul data-lte-toggle="treeview">`. The adapter only enhances the `<ul>`'s direct children, so remove any wrapper element around it (for example `<div class="menu-class">`). Wrappers also break CSS that targets `p`: the adapter turns menu labels from `<p>` into `<span>`, so update such selectors to `.nav-link > span`.
+5. Optionally, upgrade to `csgt/menu` ^9.0.1 to render the final sidebar markup on the server and avoid the first-paint jump (see "Server-rendered sidebar markup" in the full path); note that ^9.0 no longer renders AdminLTE markup, so do this only once you have finished the migration, and add `data-csgt-sidebar-menu` to the `<ul>` (the accordion parent). Keep the rest of your Blade layout, with one rule: `Menu::menu()` must render directly inside the `<ul data-lte-toggle="treeview">`. The adapter only enhances the `<ul>`'s direct children, so remove any wrapper element around it (for example `<div class="menu-class">`). Wrappers also break CSS that targets `p`: the adapter turns menu labels from `<p>` into `<span>`, so update such selectors to `.nav-link > span`.
 
 6. Delete any inline script that opens the active branch by hand, for example one that finds `.nav-link.active` and adds `active` or `menu-open` to its `has-treeview` ancestors:
 
@@ -171,30 +171,25 @@ In `resources/js/bootstrap.js`, remove the AdminLTE import and load the full Boo
 
 Do not also import `@csgt/sidebar/plugins`: it loads a second copy of Collapse and Offcanvas next to the full bundle, and every click on a menu header toggles twice, so open branches never close. Importing anything from `"bootstrap"` (for example `import { Modal } from "bootstrap"`) already loads the full bundle.
 
-In `resources/js/app.js`, register the search component and enhance the menu after Vue has mounted. With Vue 2:
+In `resources/js/app.js`, register the search component. With Vue 2:
 
 ```js
 import Vue from "vue";
-import { enhanceSidebarMenu } from "@csgt/sidebar";
 import SidebarSearch from "@csgt/sidebar/vue";
 
 Vue.component("sidebar-search", SidebarSearch);
 
 new Vue({ el: "#app" });
-document.querySelectorAll("[data-csgt-sidebar-menu]").forEach(enhanceSidebarMenu);
 ```
 
 With Vue 3:
 
 ```js
-import { enhanceSidebarMenu } from "@csgt/sidebar";
 import SidebarSearch from "@csgt/sidebar/vue";
 
 app.component("sidebar-search", SidebarSearch);
 
-const root = document.getElementById("app");
-app.mount(root);
-root.querySelectorAll("[data-csgt-sidebar-menu]").forEach(enhanceSidebarMenu);
+app.mount("#app");
 ```
 
 #### 5. Blade layout
@@ -214,6 +209,25 @@ Replace the AdminLTE shell with the offcanvas sidebar. Use [`app.stub`](src/Auth
 | `.card-tools`, `.btn-tool` | Bootstrap buttons, or import `compat.css` |
 
 Keep `{!! \Csgt\Utils\Menu::menu() !!}` as the menu content. The adapter reads `a.nav-link` entries with nested `ul.nav-treeview` lists, and opens the ancestors of the `.active` link.
+
+##### Server-rendered sidebar markup (`csgt/menu` ^9.0.1)
+
+Up to `csgt/menu` ^8.0 the menu is rendered with the legacy AdminLTE markup (`<p>` labels, a `nav-arrow` icon, `has-treeview` and inline `margin-left`). A script had to rewrite it in the browser, so the page first paints the old markup and the menu visibly jumps when the script replaces the arrows with its own carets.
+
+`csgt/menu` ^9.0.1 renders the final markup on the server: branch buttons with the Bootstrap Collapse attributes, carets, open ancestors of the active link and `aria-current`. Nothing is rewritten in the browser. It supports both the `ids` (`id`, `parent_id`) and `names` (`route`, `parent_route`, `has_children`) tree structures and detects which one you use:
+
+```bash
+composer require csgt/menu:^9.0.1
+```
+
+No code changes are needed when you render the menu with `{!! \Csgt\Utils\Menu::menu() !!}`. If you build the menu yourself, call `(new \Csgt\Menu\Menu)->getMenu($collection)` and remove any `str_replace` that renamed the arrow classes.
+
+With this markup:
+
+- Keep `data-csgt-sidebar-menu` on the `<ul>`: it is the accordion parent, so only one branch per level stays open. Bootstrap JavaScript (Collapse) must be loaded.
+- `@csgt/sidebar` has no menu script (the server sends the final markup), so there is no `enhanceSidebarMenu` to call or import. It requires `csgt/menu` ^9.0.1.
+- `SidebarSearch` and `sidebar.css` keep working.
+- Projects that still use AdminLTE stay on `csgt/menu` ^8.0.
 
 Remove `data-lte-*` attributes and replace AdminLTE-only classes (`app-*`, `sidebar-*`, `brand-link`) with Bootstrap utilities. Set `data-bs-theme="dark"` on the `<aside>` for a dark sidebar. Override the width with `--csgt-sidebar-width` (default `16rem`).
 
@@ -254,7 +268,8 @@ The `grep` should return nothing. Then check on desktop and on a narrow window: 
 
 - **Sidebar does not open on mobile:** Bootstrap JavaScript is not loaded. Add `import "bootstrap";`.
 - **Open menu branches do not close:** Bootstrap is loaded twice (`@csgt/sidebar/plugins` plus the full bundle). Remove the `plugins` import.
-- **Menu renders but branches do not expand:** `enhanceSidebarMenu` ran before the menu existed. Run it after `app.mount()`.
+- **Menu renders but branches do not expand:** Bootstrap JavaScript is not loaded, or the `<ul>` is missing `data-csgt-sidebar-menu` (with `csgt/menu` ^9.0.1).
+- **Menu arrows flash, then change, when the page loads:** the server renders the AdminLTE markup and the adapter rewrites it. Upgrade to `csgt/menu` ^9.0.1, which renders the final sidebar markup on the server (see "Server-rendered sidebar markup").
 - **Styles look unthemed:** `bootstrap.css` / `sidebar.css` are not imported, or a leftover AdminLTE stylesheet overrides them.
 - **`~` imports fail in Vite:** drop the `~` prefix, or keep the alias from the generated `vite.config.js`.
 

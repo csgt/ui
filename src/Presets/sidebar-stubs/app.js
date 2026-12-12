@@ -1,6 +1,5 @@
 import "./bootstrap";
 import { createApp } from "vue";
-import { enhanceSidebarMenu } from "@csgt/sidebar";
 import SidebarSearch from "@csgt/sidebar/vue";
 
 import CatalogsRolesEdit from "../../vendor/csgt/utils/src/resources/views/catalogs/RolesEdit.vue";
@@ -19,5 +18,4 @@ app.component("sidebar-search", SidebarSearch);
 const root = document.getElementById("app");
 if (root) {
     app.mount(root);
-    root.querySelectorAll("[data-csgt-sidebar-menu]").forEach(enhanceSidebarMenu);
 }
