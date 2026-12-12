@@ -7,19 +7,18 @@
 // Bootstrap (compiled here so the variables above apply)
 @import 'bootstrap/scss/bootstrap';
 
+// Plain CSS is imported without the .css extension so Sass inlines it here, in order.
+// (With the extension, Sass hoists it above Bootstrap and Bootstrap's rules win.)
+
 // Sidebar
-@import '@csgt/sidebar/sidebar.css';
+@import '@csgt/sidebar/sidebar';
 
 // Datatables
-@import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
-@import 'datatables.net-responsive-bs5/css/responsive.bootstrap5.css';
+@import 'datatables.net-bs5/css/dataTables.bootstrap5';
+@import 'datatables.net-responsive-bs5/css/responsive.bootstrap5';
 
 // Toastr
-@import 'toastr/build/toastr.min.css';
-
-.toast-success { background-color: $green !important; }
-.toast-warning { background-color: $orange !important; }
-.toast-error { background-color: $red !important; }
+@import 'toastr/build/toastr.min';
 
 .app-page {
     min-width: 0;

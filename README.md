@@ -30,7 +30,7 @@ npm run build   # or: npm run dev
 | File | Purpose |
 |---|---|
 | `resources/sass/_variables.scss` | Bootstrap variable overrides (body background, font, colors). Edit this file to theme the app. |
-| `resources/sass/app.scss` | Compiles Bootstrap with your variables, then imports `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
+| `resources/sass/app.scss` | Compiles Bootstrap with your variables, then inlines the sidebar, DataTables and Toastr CSS after it, in that order. |
 | `resources/js/app.js` | Creates the Vue 3 app, installs `@csgt/sidebar` (`<csgt-layout>` and friends) and registers the `csgt/utils` views. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
