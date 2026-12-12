@@ -22,11 +22,26 @@
                 :menu="{{ json_encode(\Csgt\Utils\Menu::nodes(), JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 profile-url="{{ route('profile.index') }}" logout-url="{{ route('logout') }}"
                 csrf="{{ csrf_token() }}" :profile-active="{{ request()->routeIs('profile.*') ? 'true' : 'false' }}"
-                company="{{ env('APP_COMPANY') }}" company-url="{{ env('APP_COMPANY_URL') }}"
-                version="{{ env('APP_VERSION') }}">
+                menu-label="{{ __('Menú') }}" main-menu-label="{{ __('Menú principal') }}"
+                close-menu-label="{{ __('Cerrar menú') }}" search-label="{{ __('Buscar en el menú') }}"
+                close-search-label="{{ __('Cerrar búsqueda') }}"
+                empty-message="{{ __('No hay elementos que coincidan.') }}"
+                profile-label="{{ __('Perfil') }}" logout-label="{{ __('Cerrar sesión') }}">
                 <template #title>@yield('title')</template>
                 <template #breadcrumb>@yield('breadcrumb')</template>
                 @yield('content')
+                <template #footer>
+                    <div class="d-sm-flex justify-content-between gap-3">
+                        <div>
+                            <strong>Copyright &copy; {{ date('Y') == 2025 ? '2025' : '2025-' . date('Y') }} <a
+                                    href="{{ env('APP_COMPANY_URL') }}">{{ env('APP_COMPANY') }}</a>.</strong>
+                            {{ __('Todos los derechos reservados.') }}
+                        </div>
+                        <div class="d-none d-sm-block text-nowrap">
+                            <b>{{ __('Versión') }}</b> {{ env('APP_VERSION') }}
+                        </div>
+                    </div>
+                </template>
             </csgt-layout>
         @else
             <csgt-layout guest>
