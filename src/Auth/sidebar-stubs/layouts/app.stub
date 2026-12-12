@@ -18,8 +18,8 @@
     <div id="app">
         @auth
             <csgt-layout app-name="{{ config('app.name') }}"
-                :user='@json(Auth::user()->only(['name', 'email']), JSON_HEX_APOS | JSON_HEX_QUOT)'
-                :menu='@json(\Csgt\Utils\Menu::nodes(), JSON_HEX_APOS | JSON_HEX_QUOT)'
+                :user="{{ json_encode(Auth::user()->only(['name', 'email']), JSON_INVALID_UTF8_SUBSTITUTE) }}"
+                :menu="{{ json_encode(\Csgt\Utils\Menu::nodes(), JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 profile-url="{{ route('profile.index') }}" logout-url="{{ route('logout') }}"
                 csrf="{{ csrf_token() }}" :profile-active="{{ request()->routeIs('profile.*') ? 'true' : 'false' }}"
                 company="{{ env('APP_COMPANY') }}" company-url="{{ env('APP_COMPANY_URL') }}"
