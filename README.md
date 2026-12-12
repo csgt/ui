@@ -15,7 +15,7 @@ composer require csgt/ui
 | Command | Result |
 |---|---|
 | `php artisan ui sidebar --auth` | **Recommended.** Bootstrap 5.3 sidebar layout, auth views, controllers, routes, Vite config and entry points. |
-| `php artisan ui sidebar` | Only the frontend assets (`app.css`, `app.js`, `bootstrap.js`, `vite.config.js`). |
+| `php artisan ui sidebar` | Only the frontend assets (`sass/app.scss`, `sass/_variables.scss`, `app.js`, `bootstrap.js`, `vite.config.js`). |
 | `php artisan ui adminlte` | Legacy AdminLTE 4 preset. Use it only for projects that are not migrating yet. |
 
 After running a preset:
@@ -29,7 +29,8 @@ npm run build   # or: npm run dev
 
 | File | Purpose |
 |---|---|
-| `resources/css/app.css` | Imports `@csgt/sidebar/bootstrap.css`, `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
+| `resources/sass/_variables.scss` | Bootstrap variable overrides (body background, font, colors). Edit this file to theme the app. |
+| `resources/sass/app.scss` | Compiles Bootstrap with your variables, then imports `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
 | `resources/js/app.js` | Creates the Vue 3 app, installs `@csgt/sidebar` (`<csgt-layout>` and friends) and registers the `csgt/utils` views. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
@@ -144,7 +145,7 @@ The easiest way to get a consistent set of versions is to run `php artisan ui si
 
 #### 2. Build tooling
 
-The preset targets Vite. If you are still on Laravel Mix, replace `webpack.mix.js` with the generated `vite.config.js`, change `mix()` to `@vite()` in your layouts, and use `resources/css/app.css` as the stylesheet entry. If you stay on Mix, the imports below still apply; only the entry file names differ.
+The preset targets Vite. If you are still on Laravel Mix, replace `webpack.mix.js` with the generated `vite.config.js`, change `mix()` to `@vite()` in your layouts, and use `resources/sass/app.scss` as the stylesheet entry. If you stay on Mix, the imports below still apply; only the entry file names differ.
 
 #### 3. Stylesheet
 

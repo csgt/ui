@@ -6,7 +6,7 @@ export default defineConfig({
     assetsDir: "assets",
     plugins: [
         laravel({
-            input: ["resources/css/app.css", "resources/js/app.js"],
+            input: ["resources/sass/app.scss", "resources/js/app.js"],
             refresh: true,
         }),
         vue({
@@ -18,6 +18,15 @@ export default defineConfig({
             },
         }),
     ],
+    css: {
+        preprocessorOptions: {
+            scss: {
+                // Bootstrap 5.3 still uses @import and global functions.
+                quietDeps: true,
+                silenceDeprecations: ["import", "global-builtin", "color-functions"],
+            },
+        },
+    },
     server: {
         hmr: {
             host: "localhost",

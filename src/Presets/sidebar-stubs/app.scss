@@ -1,0 +1,26 @@
+// Fonts
+@import url('https://fonts.bunny.net/css?family=Nunito');
+
+// Variables
+@import 'variables';
+
+// Bootstrap (compiled here so the variables above apply)
+@import 'bootstrap/scss/bootstrap';
+
+// Sidebar
+@import '@csgt/sidebar/sidebar.css';
+
+// Datatables
+@import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
+@import 'datatables.net-responsive-bs5/css/responsive.bootstrap5.css';
+
+// Toastr
+@import 'toastr/build/toastr.min.css';
+
+.toast-success { background-color: $green !important; }
+.toast-warning { background-color: $orange !important; }
+.toast-error { background-color: $red !important; }
+
+.app-page {
+    min-width: 0;
+}

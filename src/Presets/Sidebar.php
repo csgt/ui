@@ -14,7 +14,8 @@ class Sidebar extends Preset
         $files = new Filesystem;
 
         foreach ([
-            'app.css' => resource_path('css/app.css'),
+            '_variables.scss' => resource_path('sass/_variables.scss'),
+            'app.scss' => resource_path('sass/app.scss'),
             'app.js' => resource_path('js/app.js'),
             'bootstrap.js' => resource_path('js/bootstrap.js'),
             'vite.config.js' => base_path('vite.config.js'),
@@ -38,6 +39,7 @@ class Sidebar extends Preset
             'datatables.net-responsive-bs5' => '^3.0',
             'jquery' => '^4.1.0',
             'laravel-vite-plugin' => '^3.1',
+            'sass' => '^1.89.0',
             'moment' => '^2.30.1',
             'toastr' => '^2.1',
             'vite' => '^8.0.0',
