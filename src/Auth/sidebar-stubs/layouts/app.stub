@@ -15,108 +15,25 @@
 </head>
 
 <body class="bg-body-tertiary">
-    @auth
-        <div class="d-lg-flex min-vh-100" id="app">
-            <aside class="csgt-sidebar offcanvas-lg offcanvas-start sticky-lg-top d-lg-flex flex-lg-column flex-shrink-0 bg-body-tertiary"
-                id="app-sidebar" tabindex="-1" aria-labelledby="app-sidebar-title" data-bs-theme="dark">
-                <div class="offcanvas-header d-flex flex-shrink-0 border-bottom px-3 py-2">
-                    <sidebar-search compact class="d-block w-100" menu-id="app-sidebar-menu"
-                        label="{{ __('Buscar en el menú') }}"
-                        close-label="{{ __('Cerrar búsqueda') }}"
-                        empty-message="{{ __('No hay elementos que coincidan.') }}">
-                        <h2 class="offcanvas-title fs-6 fw-semibold text-body me-auto" id="app-sidebar-title">{{ __('Menú') }}</h2>
-                        <template #actions>
-                            <button type="button" class="btn-close d-lg-none m-0 p-2" data-bs-dismiss="offcanvas"
-                                data-bs-target="#app-sidebar" aria-label="{{ __('Cerrar menú') }}"></button>
-                        </template>
-                    </sidebar-search>
-                </div>
-                <div class="offcanvas-body d-block flex-grow-1 overflow-auto p-3">
-                    <nav aria-label="{{ __('Menú principal') }}">
-                        <ul class="nav nav-pills flex-column flex-nowrap" id="app-sidebar-menu" data-csgt-sidebar-menu>
-                            {!! \Csgt\Utils\Menu::menu() !!}
-                        </ul>
-                    </nav>
-                </div>
-                <div class="csgt-sidebar-account flex-shrink-0">
-                    @php($sidebarUser = Auth::user())
-                    <div class="dropup">
-                        <button type="button" class="btn csgt-sidebar-account-toggle w-100 d-flex align-items-center gap-2 text-start"
-                            id="app-sidebar-account" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
-                            aria-controls="app-sidebar-account-menu">
-                            <span class="csgt-sidebar-account-avatar" aria-hidden="true">
-                                {{ \Illuminate\Support\Str::of($sidebarUser->name)->trim()->substr(0, 1)->upper() }}
-                            </span>
-                            <span class="flex-grow-1 overflow-hidden">
-                                <span class="d-block small fw-semibold text-truncate" title="{{ $sidebarUser->name }}">{{ $sidebarUser->name }}</span>
-                                <span class="d-block small text-body-secondary text-truncate" title="{{ $sidebarUser->email }}">{{ $sidebarUser->email }}</span>
-                            </span>
-                            <i class="fas fa-chevron-down csgt-sidebar-account-chevron" aria-hidden="true"></i>
-                        </button>
-                        <ul class="dropdown-menu shadow" id="app-sidebar-account-menu" aria-labelledby="app-sidebar-account">
-                            <li>
-                                <a href="{{ route('profile.index') }}" @class(['dropdown-item d-flex align-items-center gap-2', 'active' => request()->routeIs('profile.*')])
-                                    @if (request()->routeIs('profile.*')) aria-current="page" @endif>
-                                    <i class="fas fa-user fa-fw" aria-hidden="true"></i><span>{{ __('Perfil') }}</span>
-                                </a>
-                            </li>
-                            <li>
-                                <form action="{{ route('logout') }}" method="post">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
-                                        <i class="fas fa-sign-out-alt fa-fw" aria-hidden="true"></i><span>{{ __('Cerrar sesión') }}</span>
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </aside>
-
-            <div class="app-page d-flex flex-column flex-grow-1">
-                <header class="navbar sticky-top bg-body border-bottom">
-                    <div class="container-fluid">
-                        <button class="navbar-toggler csgt-sidebar-toggle me-2" type="button" id="app-sidebar-toggle"
-                            aria-controls="app-sidebar" aria-label="{{ __('Menú') }}">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
-                        <span class="navbar-brand fw-light me-auto">{{ config('app.name') }}</span>
-                    </div>
-                </header>
-                <main class="flex-grow-1">
-                    <div class="container-fluid py-3">
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <h3 class="mb-0">@yield('title')</h3>
-                            </div>
-                            <div class="col-sm-6">
-                                @yield('breadcrumb')
-                            </div>
-                        </div>
-                    </div>
-                    <div class="container-fluid pb-3">
-                        @yield('content')
-                    </div>
-                </main>
-                <footer class="bg-body border-top px-3 py-3 text-body-secondary">
-                    <div class="d-sm-flex justify-content-between gap-3">
-                        <div>
-                            <strong>Copyright &copy; {{ date('Y') == 2025 ? '2025' : '2025-' . date('Y') }} <a
-                                    href="{{ env('APP_COMPANY_URL') }}">{{ env('APP_COMPANY') }}</a>.</strong>
-                            Todos los derechos reservados.
-                        </div>
-                        <div class="d-none d-sm-block text-nowrap">
-                            <b>Versión</b> {{ env('APP_VERSION') }}
-                        </div>
-                    </div>
-                </footer>
-            </div>
-        </div>
-    @else
-        <div class="d-flex min-vh-100 align-items-center justify-content-center" id="app">
-            @yield('content')
-        </div>
-    @endauth
+    <div id="app">
+        @auth
+            <csgt-layout app-name="{{ config('app.name') }}"
+                :user='@json(Auth::user()->only(['name', 'email']), JSON_HEX_APOS | JSON_HEX_QUOT)'
+                :menu='@json(\Csgt\Utils\Menu::nodes(), JSON_HEX_APOS | JSON_HEX_QUOT)'
+                profile-url="{{ route('profile.index') }}" logout-url="{{ route('logout') }}"
+                csrf="{{ csrf_token() }}" :profile-active="{{ request()->routeIs('profile.*') ? 'true' : 'false' }}"
+                company="{{ env('APP_COMPANY') }}" company-url="{{ env('APP_COMPANY_URL') }}"
+                version="{{ env('APP_VERSION') }}">
+                <template #title>@yield('title')</template>
+                <template #breadcrumb>@yield('breadcrumb')</template>
+                @yield('content')
+            </csgt-layout>
+        @else
+            <csgt-layout guest>
+                @yield('content')
+            </csgt-layout>
+        @endauth
+    </div>
     @yield('javascript')
     <script type="module">
         @if (session()->has('message'))

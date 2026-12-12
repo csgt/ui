@@ -30,14 +30,14 @@ npm run build   # or: npm run dev
 | File | Purpose |
 |---|---|
 | `resources/css/app.css` | Imports `@csgt/sidebar/bootstrap.css`, `@csgt/sidebar/sidebar.css`, DataTables and Toastr styles. |
-| `resources/js/app.js` | Creates the Vue 3 app, registers the `csgt/utils` views and `sidebar-search`. |
+| `resources/js/app.js` | Creates the Vue 3 app, installs `@csgt/sidebar` (`<csgt-layout>` and friends) and registers the `csgt/utils` views. |
 | `resources/js/bootstrap.js` | Loads jQuery, Toastr, Moment, Axios, Font Awesome (SVG), the full Bootstrap JavaScript and DataTables (Bootstrap 5). |
 | `vite.config.js` | Vite with `laravel-vite-plugin` and `@vitejs/plugin-vue`. |
-| `resources/views/layouts/app.blade.php` | Sidebar layout (with `--auth`). |
+| `resources/views/layouts/app.blade.php` | Thin wrapper around `<csgt-layout>`, fed by `Menu::nodes()` (with `--auth`). |
 
 The preset also updates `package.json`: it adds `@csgt/sidebar` and its dependencies, and removes `admin-lte`, `tailwindcss` and `@tailwindcss/vite`.
 
-The preset requires `@csgt/sidebar` 4.1.5 or later (with `csgt/menu` ^9.0.1). The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css` and `/vue`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
+The preset requires `@csgt/sidebar` ^5.0.0 (Vue 3 only) and a `csgt/utils` release that provides `Menu::nodes()`. The package ships its files from `src/`, and you import them only through the package's subpath exports: `/plugins`, `/bootstrap.css`, `/sidebar.css`, `/compat`, `/compat.css`, `/vue` and `/layout`. Do not import by file path (for example `@csgt/sidebar/src/index.js`), because the package does not export those paths.
 
 ## Migrating from AdminLTE 4.10 to `@csgt/sidebar`
 
