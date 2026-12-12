@@ -49,14 +49,26 @@
             </csgt-layout>
         @endauth
     </div>
+    @if (session()->has('message'))
+        @php
+            $flashType = match (session('type')) {
+                'danger', 'error' => 'danger',
+                'success', 'warning' => session('type'),
+                default => 'info',
+            };
+        @endphp
+        <div class="toast-container position-fixed top-0 end-0 p-3"
+            aria-live="{{ $flashType === 'danger' ? 'assertive' : 'polite' }}" aria-atomic="true">
+            <div class="toast bg-{{ $flashType }}-subtle text-{{ $flashType }}-emphasis border-{{ $flashType }}-subtle"
+                data-flash-toast>
+                <div class="d-flex align-items-center">
+                    <div class="toast-body flex-grow-1">{{ session('message') }}</div>
+                    <button type="button" class="btn-close me-3" data-bs-dismiss="toast" aria-label="{{ __('Close') }}"></button>
+                </div>
+            </div>
+        </div>
+    @endif
     @yield('javascript')
-    <script type="module">
-        @if (session()->has('message'))
-            const type = {{ Illuminate\Support\Js::from(session('type')) }};
-            const message = {{ Illuminate\Support\Js::from(session('message')) }};
-            toastr[type === 'danger' ? 'error' : type](message);
-        @endif
-    </script>
 </body>
 
 </html>

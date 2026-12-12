@@ -35,13 +35,9 @@ class Sidebar extends Preset
             '@vitejs/plugin-vue' => '^6.0.5',
             'axios' => '^1.18.1',
             'chokidar' => '^5.0.0',
-            'datatables.net-bs5' => '^2.0',
-            'datatables.net-responsive-bs5' => '^3.0',
-            'jquery' => '^4.1.0',
             'laravel-vite-plugin' => '^3.1',
             'sass' => '^1.89.0',
             'moment' => '^2.30.1',
-            'toastr' => '^2.1',
             'vite' => '^8.0.0',
             'vue' => '^3.3.0',
         ] + Arr::except($packages, ['@tailwindcss/vite', 'admin-lte', 'tailwindcss']);
