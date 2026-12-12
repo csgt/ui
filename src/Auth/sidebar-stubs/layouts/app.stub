@@ -18,6 +18,7 @@
     <div id="app">
         @auth
             <csgt-layout app-name="{{ config('app.name') }}"
+                logo="{{ file_exists(public_path('images/logo.svg')) ? asset('images/logo.svg') : '' }}"
                 :user="{{ json_encode(Auth::user()->only(['name', 'email']), JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 :menu="{{ json_encode(\Csgt\Utils\Menu::nodes(), JSON_INVALID_UTF8_SUBSTITUTE) }}"
                 profile-url="{{ route('profile.index') }}" logout-url="{{ route('logout') }}"
@@ -31,16 +32,9 @@
                 <template #breadcrumb>@yield('breadcrumb')</template>
                 @yield('content')
                 <template #footer>
-                    <div class="d-sm-flex justify-content-between gap-3">
-                        <div>
-                            <strong>Copyright &copy; {{ date('Y') == 2025 ? '2025' : '2025-' . date('Y') }} <a
-                                    href="{{ env('APP_COMPANY_URL') }}">{{ env('APP_COMPANY') }}</a>.</strong>
-                            {{ __('Todos los derechos reservados.') }}
-                        </div>
-                        <div class="d-none d-sm-block text-nowrap">
-                            <b>{{ __('Versión') }}</b> {{ env('APP_VERSION') }}
-                        </div>
-                    </div>
+                    <strong>Copyright &copy; {{ date('Y') == 2025 ? '2025' : '2025-' . date('Y') }} <a
+                            href="{{ env('APP_COMPANY_URL') }}">{{ env('APP_COMPANY') }}</a>.</strong>
+                    {{ __('Todos los derechos reservados.') }}
                 </template>
             </csgt-layout>
         @else

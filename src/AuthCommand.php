@@ -49,6 +49,7 @@ class AuthCommand extends Command
         'es/passwords.stub'  => 'es/passwords.php',
         'es/validation.stub' => 'es/validation.php',
         'es.json'            => 'es.json',
+        'en.json'            => 'en.json',
     ];
 
     protected $seeders = [
